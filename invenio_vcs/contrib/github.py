@@ -18,6 +18,7 @@ from invenio_vcs.errors import (
     InsufficientScopeError,
     ReleaseZipballFetchError,
     RepositoryAccessError,
+    RepositoryNotFoundError,
     VCSTokenNotFound,
 )
 from invenio_vcs.generic_models import (
@@ -261,6 +262,8 @@ class GitHubProvider(RepositoryServiceProvider):
             github3.exceptions.UnavailableForLegalReasons,
         ):
             raise RepositoryAccessError(user=self.user_id, repo_id=repository_id)
+        except github3.exceptions.NotFoundError:
+            raise RepositoryNotFoundError(repository_id)
 
     def list_repository_webhooks(self, repository_id):
         """List a repo's webhooks."""

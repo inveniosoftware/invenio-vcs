@@ -27,7 +27,7 @@ def vcs_error_handler():
         def inner(*args, **kwargs):
             try:
                 return f(*args, **kwargs)
-            except RepositoryAccessError:
+            except (RepositoryAccessError, VCSTokenNotFound):
                 abort(403)
             except (NoResultFound, RepositoryNotFoundError):
                 abort(404)
@@ -118,8 +118,8 @@ def register_ui_routes(blueprint):
 
     @blueprint.route("/repository/<path:vcs_repo_id>")
     @login_required
-    @require_vcs_connected()
     @vcs_error_handler()
+    @require_vcs_connected()
     def get_repository(provider, vcs_repo_id):
         """Displays one repository.
 
@@ -156,8 +156,8 @@ def register_api_routes(blueprint):
 
     @blueprint.route("/repositories/sync", methods=["POST"])
     @login_required
-    @require_vcs_connected()
     @vcs_error_handler()
+    @require_vcs_connected()
     def sync_user_repositories(provider):
         """Synchronizes user repos.
 
@@ -183,11 +183,11 @@ def register_api_routes(blueprint):
         db.session.commit()
 
         return "", 200
-    
+
     @blueprint.route("/repositories/<repository_id>/enable", methods=["POST"])
     @login_required
-    @require_vcs_connected()
     @vcs_error_handler()
+    @require_vcs_connected()
     def enable_repository(provider, repository_id):
         """Enables one repository.
 
@@ -207,11 +207,11 @@ def register_api_routes(blueprint):
             raise Exception(
                 _("Failed to enable repository, hook creation not successful.")
             )
-        
+
     @blueprint.route("/repositories/<repository_id>/disable", methods=["POST"])
     @login_required
-    @require_vcs_connected()
     @vcs_error_handler()
+    @require_vcs_connected()
     def disable_repository(provider, repository_id):
         """Disables one repository.
 
