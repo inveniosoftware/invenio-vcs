@@ -354,7 +354,10 @@ class GitHubProvider(RepositoryServiceProvider):
         if repo is None:
             return None
 
-        hook = repo.create_hook("web", self._hook_config, events=self._hook_events)
+        try:
+            hook = repo.create_hook("web", self._hook_config, events=self._hook_events)
+        except github3.exceptions.ForbiddenError:
+            raise RepositoryAccessError(user=self.user_id, repo_id=repository_id)
         return str(hook.id)
 
     def delete_webhook(self, repository_id, hook_id=None):
