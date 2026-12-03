@@ -126,6 +126,10 @@ if (sync_button) {
           setTimeout(function () {
             resultMessage.classList.add("hidden");
           }, 10000);
+        } else if (response.status === 403 && data && data.message) {
+          // Locked until the user confirms it's them by email.
+          addResultMessage(resultMessage, "warning", "lock", data.message);
+          sync_button.classList.remove("disabled");
         } else {
           addResultMessage(
             resultMessage,
@@ -226,6 +230,11 @@ function sendEnableDisableRequest(checked, repo) {
         setTimeout(function () {
           switchMessage.classList.add("hidden");
         }, 10000);
+      } else if (response.status === 403) {
+        // Locked until the user confirms it's them by email.
+        const body = await response.json();
+        input.checked = !checked;
+        addResultMessage(switchMessage, "warning", "lock", body.message);
       } else {
         addResultMessage(
           switchMessage,

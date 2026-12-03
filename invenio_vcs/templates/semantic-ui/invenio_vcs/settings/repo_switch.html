@@ -4,13 +4,16 @@
 #}
 
 {%- block repo_switch %}
+  {#- The switch stays disabled until the user confirms it's them #}
+  {%- set locked = is_reauth_locked() %}
   <div
-    class="ui toggle on-off checkbox"
+    class="ui toggle on-off checkbox{% if locked %} disabled{% endif %}"
     >
     <input
       type="checkbox"
       class="repo-switch"
       {{ 'checked' if repo.enabled }}
+      {% if locked %}disabled{% endif %}
       data-repo-id="{{ repo_id }}"
       data-provider="{{ provider }}"
       data-checked-aria-label="{{ _('Disable') }} {{ repo.name }}"

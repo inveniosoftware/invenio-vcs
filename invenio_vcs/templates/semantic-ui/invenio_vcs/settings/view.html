@@ -4,11 +4,13 @@
 #}
 
 {%- import "invenio_vcs/settings/helpers.html" as helpers with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 {%- extends config.VCS_SETTINGS_TEMPLATE %}
 
 {%- set repo_id = repo.provider_id %}
 
 {%- block settings_content %}
+  {{ reauth_box("vcs", _("Manage %(name)s", name=vocabulary["name"])) }}
   {% set active = true %}
 
   {%- block repo_details_header scoped %}

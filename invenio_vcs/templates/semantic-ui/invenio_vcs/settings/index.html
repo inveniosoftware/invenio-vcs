@@ -4,8 +4,11 @@
 #}
 {%- extends config.VCS_SETTINGS_TEMPLATE %}
 {%- import "invenio_vcs/settings/helpers.html" as helpers with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {%- block settings_content %}
+  {{ reauth_box("vcs", _("Manage %(name)s", name=vocabulary["name"])) }}
+
   {%- if connected %}
     {%- block repositories_get_started %}
       {{
@@ -139,7 +142,8 @@
         <div class="ui centered container">
           <h2 class="ui huge header">{{ _('Software preservation made simple!') }}</h2>
           <a
-            class="ui basic button rel-mt-1"
+            class="ui basic button rel-mt-1{% if is_reauth_locked() %} disabled{% endif %}"
+            {% if is_reauth_locked() %}aria-disabled="true" tabindex="-1"{% endif %}
             href="{{ url_for('invenio_oauthclient.login', remote_app=provider, next=url_for('invenio_vcs.get_repositories', provider=provider)) }}"
             aria-label="{{ _('Connect your %(name)s account', name=vocabulary["name"]) }}"
           >

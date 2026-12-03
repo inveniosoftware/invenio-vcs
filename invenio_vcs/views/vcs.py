@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2014-2025 CERN.
+# SPDX-FileCopyrightText: 2014-2026 CERN.
 # SPDX-FileCopyrightText: 2024 Graz University of Technology.
 # SPDX-FileCopyrightText: 2024 KTH Royal Institute of Technology.
 # SPDX-License-Identifier: MIT
@@ -9,6 +9,11 @@ from functools import wraps
 
 from flask import Blueprint, abort, current_app, render_template, request
 from flask_login import current_user, login_required
+from invenio_accounts.reauth import (
+    is_reauth_fresh,
+    reauth_locked_response,
+    reauth_required_api,
+)
 from invenio_base import invenio_url_for
 from invenio_db import db
 from invenio_i18n import gettext as _
@@ -170,7 +175,9 @@ def register_api_routes(blueprint):
 
         extra_data = svc.provider.oauth_remote_account.extra_data
         if extra_data.get("needs_scope_reauth"):
-            # Account migrated from an older integration without all scopes
+            if not is_reauth_fresh():
+                return reauth_locked_response()
+
             next_url = invenio_url_for(
                 "invenio_vcs.get_repositories", provider=provider, auto_sync=1
             )
@@ -183,9 +190,10 @@ def register_api_routes(blueprint):
         db.session.commit()
 
         return "", 200
-    
+
     @blueprint.route("/repositories/<repository_id>/enable", methods=["POST"])
     @login_required
+    @reauth_required_api()
     @require_vcs_connected()
     @vcs_error_handler()
     def enable_repository(provider, repository_id):
@@ -207,9 +215,10 @@ def register_api_routes(blueprint):
             raise Exception(
                 _("Failed to enable repository, hook creation not successful.")
             )
-        
+
     @blueprint.route("/repositories/<repository_id>/disable", methods=["POST"])
     @login_required
+    @reauth_required_api()
     @require_vcs_connected()
     @vcs_error_handler()
     def disable_repository(provider, repository_id):
