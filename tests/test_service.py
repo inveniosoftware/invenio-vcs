@@ -6,6 +6,8 @@
 import json
 
 import pytest
+from invenio_accounts.errors import AlreadyLinkedError
+from invenio_oauthclient.models import RemoteToken
 from invenio_webhooks.models import Event
 
 from invenio_vcs.api import VCSRelease
@@ -15,6 +17,7 @@ from invenio_vcs.generic_models import (
     GenericRepository,
 )
 from invenio_vcs.models import Release, ReleaseStatus
+from invenio_vcs.providers import RepositoryServiceProvider
 from invenio_vcs.service import VCSService
 from tests.contrib_fixtures.patcher import TestProviderPatcher
 
@@ -44,6 +47,32 @@ def test_vcs_service_user_repositories(
     vcs_service.disable_repository(repo_id)
     user_enabled_repositories = list(vcs_service.user_enabled_repositories)
     assert len(user_enabled_repositories) == 0
+
+
+def test_account_setup_handler_rejects_externally_linked_account(
+    app,
+    db,
+    vcs_service: VCSService,
+    vcs_provider: RepositoryServiceProvider,
+):
+    """A second local user must not silently take over an already-linked VCS account."""
+    # The `vcs_service` fixture already linked `test_user` to the (mocked) external account
+    db.session.commit()
+
+    datastore = app.extensions["security"].datastore
+    other_user = datastore.create_user(
+        email="other@inveniosoftware.org", password="other"
+    )
+    db.session.commit()
+
+    consumer_key = vcs_provider.factory.oauth_remote.consumer_key
+    RemoteToken.create(other_user.id, consumer_key, "test-token", "")
+    db.session.commit()
+    token = RemoteToken.get(other_user.id, consumer_key)
+
+    handlers = vcs_provider.factory.oauth_handlers
+    with pytest.raises(AlreadyLinkedError):
+        handlers.account_setup_handler(remote=None, token=token, resp=None)
 
 
 def test_vcs_service_list_repos(vcs_service: VCSService):
