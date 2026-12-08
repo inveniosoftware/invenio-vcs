@@ -27,9 +27,9 @@ def vcs_error_handler():
         def inner(*args, **kwargs):
             try:
                 return f(*args, **kwargs)
-            except (RepositoryAccessError, VCSTokenNotFound):
+            except RepositoryAccessError, VCSTokenNotFound:
                 abort(403)
-            except (NoResultFound, RepositoryNotFoundError):
+            except NoResultFound, RepositoryNotFoundError:
                 abort(404)
             except Exception as exc:
                 current_app.logger.exception(str(exc))
