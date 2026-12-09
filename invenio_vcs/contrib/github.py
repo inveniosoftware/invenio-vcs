@@ -48,6 +48,7 @@ class GitHubProviderFactory(RepositoryServiceProviderFactory):
         description=_("Automatically archive your GitHub repositories"),
         credentials_key="GITHUB_APP_CREDENTIALS",
         config={},
+        public_only=False,
     ):
         """Initialise with GitHub-specific defaults."""
         super().__init__(
@@ -68,13 +69,15 @@ class GitHubProviderFactory(RepositoryServiceProviderFactory):
             repo_list_info_link="https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/approving-oauth-apps-for-your-organization",
         )
 
+        self._public_only = public_only
+
         self._github_specific_config = dict()
         self._github_specific_config.update(
             shared_secret="",
             insecure_ssl=False,
             # Corresponds to the `type` parameter here: https://docs.github.com/en/rest/repos/repos?apiVersion=2026-03-10#list-repositories-for-the-authenticated-user.
             # Set this to `public` to only sync the public repos that a user has access to.
-            allowed_repository_type="all",
+            allowed_repository_type="public" if public_only else "all",
         )
         self._github_specific_config.update(config)
 
@@ -96,11 +99,15 @@ class GitHubProviderFactory(RepositoryServiceProviderFactory):
         We are keeping this client in invenio-oauthclient for backwards-compatibility and because some installations
         may already be using GitHub OAuth as a login method without the full integration.
         """
-        request_token_params = {
+        if self._public_only:
+            # Only public repos will be synced/enabled, so `public_repo` is enough
+            scope = "read:user,user:email,read:org,public_repo"
+        else:
             # General `repo` scope is required for reading collaborators
             # https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps
-            "scope": "read:user,user:email,admin:repo_hook,read:org,repo"
-        }
+            scope = "read:user,user:email,admin:repo_hook,read:org,repo"
+
+        request_token_params = {"scope": scope}
 
         helper = GitHubOAuthSettingsHelper(
             title=self.name,
