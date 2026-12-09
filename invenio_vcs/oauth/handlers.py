@@ -7,6 +7,7 @@ import typing
 
 from flask import current_app, redirect, url_for
 from flask_login import current_user
+from invenio_accounts.errors import AlreadyLinkedError
 from invenio_db import db
 from invenio_oauth2server.models import Token as ProviderToken
 from invenio_oauthclient import oauth_unlink_external_id
@@ -35,6 +36,11 @@ class OAuthHandlers:
             svc.init_account()
             svc.sync()
             db.session.commit()
+        except AlreadyLinkedError:
+            # The VCS account ID belongs to another user, or this user is already linked to a
+            # different VCS account ID. Surface it so the OAuth flow flashes a message, and the
+            # user resolves it by unlinking first.
+            raise
         except Exception as e:
             current_app.logger.warning(str(e), exc_info=True)
 
