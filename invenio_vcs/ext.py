@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025 CERN.
+# SPDX-FileCopyrightText: 2025-2026 CERN.
 # SPDX-License-Identifier: MIT
 
 """Invenio module that adds VCS integration to the platform."""
@@ -8,7 +8,6 @@ from flask_menu import current_menu
 from invenio_i18n import LazyString
 from invenio_i18n import gettext as _
 from invenio_theme.proxies import current_theme_icons
-from six import string_types
 from werkzeug.utils import cached_property, import_string
 
 from invenio_vcs.api import VCSRelease
@@ -31,7 +30,7 @@ class InvenioVCS(object):
     def release_api_class(self):
         """Release API class."""
         cls = current_app.config["VCS_RELEASE_CLASS"]
-        if isinstance(cls, string_types):
+        if isinstance(cls, str):
             cls = import_string(cls)
         assert issubclass(cls, VCSRelease)
         return cls
