@@ -31,6 +31,12 @@ You can enter any details for the app, but the authorization callback URL must b
 
 where ``example.com`` is the hostname of your instance and ``github`` is your configured provider ID.
 
+==========================
+GitHub-specific arguments
+==========================
+
+* ``public_only``: a boolean, defaulting to ``False``. When ``True``, restricts this integration to public repositories: it sets ``allowed_repository_type`` to ``public`` (see below) and requests a narrower OAuth scope (``public_repo`` instead of ``repo``, dropping ``admin:repo_hook``, which isn't needed for public-repo-only access). This is the recommended way to set up a public-repositories-only integration, since it keeps both settings consistent.
+
 =====================
 Special config values
 =====================
@@ -40,3 +46,7 @@ These optional values can be passed as keys of the ``config`` dictionary in the 
 * ``shared_secret``: signing secret for the webhook payload. See the `GitHub documentation <https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries>`_ for more details. Currently, one instance-wide secret is used for all webhooks. In addition, an internal per-repository access token is automatically attached to the webhook URL to validate access.
 * ``insecure_ssl``: a boolean to indicate whether GitHub should accept self-signed or otherwise insecure SSl/TLS certificates when attempting to deliver the webhook.
 * ``allowed_repository_type``: When syncing the user's repository list, the search will be restricted to this ``type`` value. Repositories not matching this value will be ignored. The default value is ``all``. `See more details about the available types <https://docs.github.com/en/rest/repos/repos?apiVersion=2026-03-10#list-repositories-for-the-authenticated-user>`_.
+
+  .. note::
+
+    Setting this to ``public`` directly (without the ``public_only`` constructor argument above) only restricts which repositories are synced, but it does **not** narrow the OAuth scope requested from users. Use ``public_only=True`` instead if you want both.
