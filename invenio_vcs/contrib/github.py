@@ -350,7 +350,7 @@ class GitHubProvider(RepositoryServiceProvider):
         """Create a webhook using some custom GitHub-specific config options."""
         assert repository_id.isdigit()
 
-        repo = self._github.repository_with_id(int(repository_id))
+        repo = self._repository_with_id_or_raise(repository_id)
         if repo is None:
             return None
 
@@ -364,7 +364,7 @@ class GitHubProvider(RepositoryServiceProvider):
         """Delete a webhook."""
         assert repository_id.isdigit()
 
-        repo = self._github.repository_with_id(int(repository_id))
+        repo = self._repository_with_id_or_raise(repository_id)
         if repo is None:
             return False
 
@@ -388,7 +388,7 @@ class GitHubProvider(RepositoryServiceProvider):
         assert repository_id.isdigit()
         assert hook_id.isdigit()
 
-        repo = self._github.repository_with_id(int(repository_id))
+        repo = self._repository_with_id_or_raise(repository_id)
         if repo is None:
             return False
 
