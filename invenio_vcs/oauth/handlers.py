@@ -29,12 +29,10 @@ class OAuthHandlers:
 
     def account_setup_handler(self, remote, token, resp):
         """Perform post initialization."""
+        svc = VCSService(self.provider_factory.for_user(token.remote_account.user_id))
         try:
-            svc = VCSService(
-                self.provider_factory.for_user(token.remote_account.user_id)
-            )
             svc.init_account()
-            svc.sync()
+            # Identity link, extra_data and webhook token survive even if live sync fails
             db.session.commit()
         except AlreadyLinkedError:
             # The VCS account ID belongs to another user, or this user is already linked to a
@@ -43,6 +41,13 @@ class OAuthHandlers:
             raise
         except Exception as e:
             current_app.logger.warning(str(e), exc_info=True)
+            return
+
+        try:
+            svc.sync()
+            db.session.commit()
+        except Exception as e:
+            current_app.logger.exception(str(e))
 
     def confirm_scope_reauth(self, remote, access_token):
         """Clear the one-time reauth flag after user has re-authorized."""
