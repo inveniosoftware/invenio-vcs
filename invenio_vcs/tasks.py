@@ -22,6 +22,7 @@ from invenio_vcs.config import get_provider_by_id
 from invenio_vcs.errors import (
     CustomVCSReleaseNoRetryError,
     InsufficientScopeError,
+    RemoteAccountDataNotSet,
     RepositoryAccessError,
 )
 from invenio_vcs.models import Release, ReleaseStatus
@@ -108,6 +109,10 @@ def sync_hooks(provider, user_id, repositories):
                 # early does not cause a problem in case of an Exception that occurs before
                 # all repos have been processed.
                 db.session.commit()
+            except RemoteAccountDataNotSet as e:
+                # Every remaining repo in this batch would fail the same way
+                current_app.logger.warning(str(e), exc_info=True)
+                break
             except RepositoryAccessError as e:
                 current_app.logger.warning(str(e), exc_info=True)
     except Exception as exc:

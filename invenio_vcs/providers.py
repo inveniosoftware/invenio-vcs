@@ -301,10 +301,17 @@ class RepositoryServiceProvider(ABC):
         webhook_token = ProviderToken.query.filter_by(
             id=self.oauth_remote_account.extra_data["tokens"]["webhook"]
         ).first()
-        if webhook_token:
-            return self.factory.webhook_receiver_url.format(
-                token=webhook_token.access_token
+        if webhook_token is None:
+            raise RemoteAccountDataNotSet(
+                self.user_id,
+                _(
+                    "Webhook token no longer exists for user's account. "
+                    "Please disconnect and reconnect the account again."
+                ),
             )
+        return self.factory.webhook_receiver_url.format(
+            token=webhook_token.access_token
+        )
 
     def is_configured_webhook(self, url: str | None):
         """Check if webhook url is valid.
